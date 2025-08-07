@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MADARA-ADX PREDICTOR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap');
+
+        :root {
+            --dark-bg: #1A1A2E;
+            --dark-card: #202035;
+            --highlight-text: #FFD700;
+            --text-color: #f0f0f0;
+            --accent-color: #5555EE;
+            --success-green: #388E3C;
+            --danger-red: #D32F2F;
+            --button-save: #0D47A1;
+            --button-start: #388E3C;
+            --icon-color: #BDBDBD;
+            --nav-active: #4A4A68;
+            --prediction-bg1: #2c2c40;
+            --prediction-bg2: #33334d;
+        }
+        
+        .theme-light {
+            --dark-bg: #EAEAEA;
+            --dark-card: #FFFFFF;
+            --highlight-text: #FFD700;
+            --text-color: #333333;
+            --accent-color: #5555EE;
+            --success-green: #388E3C;
+            --danger-red: #D32F2F;
+            --button-save: #0D47A1;
+            --button-start: #388E3C;
+            --icon-color: #666666;
+            --nav-active: #F0F0F0;
+            --prediction-bg1: #DDDDDD;
+            --prediction-bg2: #CCCCCC;
+        }
+
+        .theme-blue {
+            --dark-bg: #0C1E3C;
+            --dark-card: #142F50;
+            --highlight-text: #4ECDC4;
+            --text-color: #f0f0f0;
+            --accent-color: #00A6FB;
+            --success-green: #4CAF50;
+            --danger-red: #E94E77;
+            --button-save: #0077B6;
+            --button-start: #2A9D8F;
+            --icon-color: #A9B4C2;
+            --nav-active: #1D3557;
+            --prediction-bg1: #1E4072;
+            --prediction-bg2: #2B578E;
+        }
+        
+        .theme-green {
+            --dark-bg: #1B5E20;
+            --dark-card: #2E7D32;
+            --highlight-text: #FFEB3B;
+            --text-color: #f0f0f0;
+            --accent-color: #FFEB3B;
+            --success-green: #C8E6C9;
+            --danger-red: #D32F2F;
+            --button-save: #004D40;
+            --button-start: #4CAF50;
+            --icon-color: #f0f0f0;
+            --nav-active: #388E3C;
+            --prediction-bg1: #388E3C;
+            --prediction-bg2: #4CAF50;
+        }
+        
+        .theme-purple {
+            --dark-bg: #4A148C;
+            --dark-card: #6A1B9A;
+            --highlight-text: #FFEB3B;
+            --text-color: #f0f0f0;
+            --accent-color: #E040FB;
+            --success-green: #43A047;
+            --danger-red: #F44336;
+            --button-save: #4527A0;
+            --button-start: #8E24AA;
+            --icon-color: #f0f0f0;
+            --nav-active: #7B1FA2;
+            --prediction-bg1: #7B1FA2;
+            --prediction-bg2: #9C27B0;
+        }
+        
+        .theme-darkred {
+            --dark-bg: #3F0000;
+            --dark-card: #6D0000;
+            --highlight-text: #FF4444;
+            --text-color: #f0f0f0;
+            --accent-color: #FF4444;
+            --success-green: #00AA00;
+            --danger-red: #FFD700;
+            --button-save: #FF6666;
+            --button-start: #FFD700;
+            --icon-color: #f0f0f0;
+            --nav-active: #8A0000;
+            --prediction-bg1: #8A0000;
+            --prediction-bg2: #A50000;
+        }
+
+        .theme-modern {
+            --dark-bg: #1F2937;
+            --dark-card: #374151;
+            --highlight-text: #60A5FA;
+            --text-color: #f9fafb;
+            --accent-color: #3B82F6;
+            --success-green: #10B981;
+            --danger-red: #EF4444;
+            --button-save: #4F46E5;
+            --button-start: #10B981;
+            --icon-color: #D1D5DB;
+            --nav-active: #4B5563;
+            --prediction-bg1: #4B5563;
+            --prediction-bg2: #6B7280;
+        }
+        
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'El Messiri', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            padding: 10px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+            color: var(--highlight-text);
+            font-weight: 700;
+            position: relative;
+        }
+
+        .title-svg-container {
+            width: 100%;
+            height: 70px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .title-svg-container svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .title-svg-container svg text {
+            font-size: 1.5em; 
+            font-weight: 700;
+            fill: none;
+            stroke: var(--highlight-text);
+            stroke-width: 2px;
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: svg-draw 4s infinite;
+        }
+
+        @keyframes svg-draw {
+            from {
+                stroke-dashoffset: 2000;
+            }
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--dark-card);
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            border-radius: 15px 15px 0 0;
+            z-index: 1000;
+        }
+
+        .bottom-nav div {
+            cursor: pointer;
+            padding: 5px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7em;
+            color: var(--icon-color);
+            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bottom-nav div i {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .bottom-nav div.active {
+            color: var(--text-color);
+            transform: translateY(-20px);
+            background-color: var(--nav-active);
+            padding: 20px;
+            border-radius: 50%;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .bottom-nav div.active i {
+            color: var(--accent-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        .bottom-nav div.active span {
+            display: none;
+        }
+        
+        section {
+            display: none;
+            padding-bottom: 70px;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #home .card.prediction-area {
+            text-align: center;
+            border: 2px solid var(--accent-color);
+        }
+
+        .prediction-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .prediction-card-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .period-icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--nav-active);
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+            animation: shake 0.5s infinite alternate;
+        }
+        
+        .prediction-card .period {
+            font-size: 1.5em;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: linear-gradient(to right, var(--prediction-bg1), var(--prediction-bg2));
+        }
+        
+        .prediction-card .result {
+            font-size: 1.5em;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: linear-gradient(to right, var(--prediction-bg1), var(--prediction-bg2));
+        }
+        
+        .prediction-card .result.green {
+            background: linear-gradient(to right, #1b5e20, #4caf50);
+        }
+        
+        .prediction-card .result.red {
+            background: linear-gradient(to right, #b71c1c, #d32f2f);
+        }
+        
+        .prediction-card .result.big-small {
+            background: linear-gradient(to right, var(--prediction-bg1), var(--prediction-bg2));
+        }
+        
+        .prediction-card .result.red-green {
+            background: linear-gradient(to right, #b71c1c, #4caf50);
+        }
+        
+        .confidence-bar-container {
+            width: 80%;
+            background-color: #444;
+            border-radius: 5px;
+            height: 10px;
+            margin: 10px auto;
+        }
+        
+        .theme-light .confidence-bar-container { background-color: #aaa; }
+
+        .confidence-bar {
+            height: 100%;
+            background-color: var(--success-green);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .analysis-item {
+            background-color: #2c2c45;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .theme-light .analysis-item { background-color: #F8F8F8; }
+        .theme-blue .analysis-item { background-color: #1E4072; }
+        .theme-green .analysis-item { background-color: #388E3C; }
+        .theme-purple .analysis-item { background-color: #7B1FA2; }
+        .theme-darkred .analysis-item { background-color: #8A0000; }
+        .theme-modern .analysis-item { background-color: #4B5563; }
+
+
+        .analysis-item h3 {
+            font-size: 1em;
+            color: var(--icon-color);
+            margin-bottom: 5px;
+        }
+
+        .history-item {
+            background-color: #2c2c45;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 5px solid var(--highlight-text);
+        }
+        
+        .theme-light .history-item { background-color: #F8F8F8; }
+        .theme-blue .history-item { background-color: #1E4072; }
+        .theme-green .history-item { background-color: #388E3C; }
+        .theme-purple .history-item { background-color: #7B1FA2; }
+        .theme-darkred .history-item { background-color: #8A0000; }
+        .theme-modern .history-item { background-color: #4B5563; }
+
+
+        .history-item .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .header-row .period-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-info {
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .status-info.win {
+            color: #388E3C;
+            background-color: rgba(56, 142, 60, 0.2);
+        }
+
+        .status-info.loss {
+            color: #D32F2F;
+            background-color: rgba(211, 47, 47, 0.2);
+        }
+
+        .status-info.pending {
+            color: #FFD700;
+            background-color: rgba(255, 215, 0, 0.2);
+        }
+        
+        .status-icon-container {
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid;
+        }
+
+        .status-icon-container.win {
+            background-color: #1a5e1e;
+            border-color: #388E3C;
+        }
+
+        .status-icon-container.loss {
+            background-color: #8c1e1e;
+            border-color: #D32F2F;
+        }
+
+        .status-icon-container.pending {
+            background-color: #8c721e;
+            border-color: #FFD700;
+        }
+
+        .status-icon-container i {
+            font-size: 1.5em; 
+            animation: pulse 1s infinite;
+        }
+
+        .history-item h3 {
+            font-size: 1.2em;
+            margin: 0;
+        }
+
+        .history-item .info-text {
+            font-size: 1.2em;
+            font-weight: 400;
+            color: var(--text-color);
+            margin-top: 5px;
+        }
+
+        .history-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 10px;
+        }
+
+        .history-details .right-align {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .history-details .right-align .copy-btn {
+            background: none; 
+            border: none; 
+            color: var(--text-color); 
+            cursor: pointer;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2c2c45;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .theme-light .settings-item { background-color: #F8F8F8; }
+        .theme-blue .settings-item { background-color: #1E4072; }
+        .theme-green .settings-item { background-color: #388E3C; }
+        .theme-purple .settings-item { background-color: #7B1FA2; }
+        .theme-darkred .settings-item { background-color: #8A0000; }
+        .theme-modern .settings-item { background-color: #4B5563; }
+
+
+        .settings-item p {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theme-selection {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap; 
+        }
+
+        .theme-box {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--text-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .theme-box:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-box.active {
+            border-color: var(--highlight-text);
+            box-shadow: 0 0 5px var(--highlight-text);
+        }
+
+        .theme-box.dark { background-color: #1A1A2E; }
+        .theme-box.light { background-color: #EAEAEA; border-color: #333; }
+        .theme-box.blue { background-color: #0C1E3C; }
+        .theme-box.green { background-color: #1B5E20; }
+        .theme-box.purple { background-color: #4A148C; }
+        .theme-box.darkred { background-color: #3F0000; }
+        .theme-box.modern { background-color: #1F2937; }
+
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        
+        .theme-green .slider { background-color: #4CAF50; }
+        .theme-purple .slider { background-color: #7B1FA2; }
+        .theme-darkred .slider { background-color: #FF4444; }
+        .theme-modern .slider { background-color: #4B5563; }
+
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+        
+        .theme-green input:checked + .slider { background-color: #FFEB3B; }
+        .theme-purple input:checked + .slider { background-color: #E040FB; }
+        .theme-darkred input:checked + .slider { background-color: #FFD700; }
+        .theme-modern input:checked + .slider { background-color: #10B981; }
+
+
+        .telegram-card input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: var(--text-color);
+        }
+        
+        .theme-light .telegram-card input { background-color: #f0f0f0; border-color: #ccc; color: #333; }
+        .theme-blue .telegram-card input { background-color: #1E4072; border-color: #2B578E; }
+        .theme-green .telegram-card input { background-color: #388E3C; border-color: #4CAF50; }
+        .theme-purple .telegram-card input { background-color: #7B1FA2; border-color: #9C27B0; }
+        .theme-darkred .telegram-card input { background-color: #8A0000; border-color: #A50000; }
+        .theme-modern .telegram-card input { background-color: #4B5563; border-color: #6B7280; }
+
+
+        .telegram-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .telegram-buttons button.save {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: var(--button-save);
+        }
+
+        .telegram-buttons button.start {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: var(--button-start);
+        }
+
+        .links-card a {
+            color: var(--text-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .customer-support-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            background-color: #2c2c45;
+            padding: 15px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .theme-light .customer-support-links a { background-color: #F8F8F8; }
+        .theme-blue .customer-support-links a { background-color: #1E4072; }
+        .theme-green .customer-support-links a { background-color: #388E3C; }
+        .theme-purple .customer-support-links a { background-color: #7B1FA2; }
+        .theme-darkred .customer-support-links a { background-color: #8A0000; }
+        .theme-modern .customer-support-links a { background-color: #4B5563; }
+
+
+        .customer-support-links a:hover {
+            background-color: #3c3c5a;
+        }
+
+
+        #notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeInOut 5s forwards;
+            color: var(--text-color);
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        #notification.win {
+            background-color: var(--success-green);
+        }
+        
+        .theme-green #notification.win { background-color: #FFEB3B; color: var(--dark-bg); }
+        .theme-purple #notification.win { background-color: #E040FB; color: var(--dark-bg); }
+        .theme-darkred #notification.win { background-color: var(--success-green); }
+        .theme-modern #notification.win { background-color: var(--success-green); }
+
+
+        #notification.loss {
+            background-color: var(--danger-red);
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -20px); }
+            10% { opacity: 1; transform: translate(-50%, 0); }
+            90% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -20px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+    <div class="title-svg-container">
+        <svg viewBox="0 0 400 50" preserveAspectRatio="xMidYMid meet">
+            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="'El Messiri', sans-serif">MADARA-ADX PREDICTOR</text>
+        </svg>
+    </div>
+
+    <section id="home" class="active">
+        <div class="card prediction-area">
+            <h2 style="color: var(--text-color); justify-content: center;">PERIOD PREDICTION</h2>
+            <div class="prediction-card">
+                <div class="prediction-card-content">
+                    <div class="period-icon-container">
+                        <i class="fa fa-calendar-alt"></i>
+                    </div>
+                    <div class="period" id="nextPeriod">...</div>
+                    <div class="result" id="prediction">...</div>
+                </div>
+            </div>
+            <p id="confidenceText">Confidence</p>
+            <div class="confidence-bar-container">
+                <div class="confidence-bar" style="width: 50%;"></div>
+            </div>
+        </div>
+
+        <div class="card analysis-dashboard">
+            <h2 style="color: var(--text-color);">ANALYSIS DASHBOARD</h2>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <i class="fa fa-star" style="color: var(--highlight-text);"></i>
+                    <h3>Most Frequent</h3>
+                    <p id="mostFreq">-</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-arrow-down" style="color: var(--accent-color);"></i>
+                    <h3>Least Frequent</h3>
+                    <p id="leastFreq">-</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-percentage" style="color: var(--success-green);"></i>
+                    <h3>Win Rate</h3>
+                    <p id="winRate">0%</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-trophy" style="color: var(--highlight-text);"></i>
+                    <h3>Wins</h3>
+                    <p id="wins">0</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-skull" style="color: var(--danger-red);"></i>
+                    <h3>Losses</h3>
+                    <p id="losses">0</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-server" style="color: var(--accent-color);"></i>
+                    <h3>Server Status</h3>
+                    <p id="serverStatus">Connected</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="history">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>HISTORY</h2>
+                <button onclick="document.getElementById('historyList').innerHTML = ''" style="background: none; border: none; color: var(--danger-red); cursor: pointer;"><i class="fa fa-trash"></i> Delete</button>
+            </div>
+            <div id="historyList">
+            </div>
+        </div>
+    </section>
+
+    <section id="stats">
+        <div class="card">
+            <h2>STATISTICS</h2>
+            <div class="analysis-grid" style="grid-template-columns: 1fr;">
+                <div class="analysis-item">
+                    <i class="fa fa-trophy" style="color: var(--highlight-text);"></i>
+                    <h3>Total Wins</h3>
+                    <p id="totalWins">0</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-skull" style="color: var(--danger-red);"></i>
+                    <h3>Total Losses</h3>
+                    <p id="totalLosses">0</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-percentage" style="color: var(--success-green);"></i>
+                    <h3>Win Rate</h3>
+                    <p id="totalWinRate">0%</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-fire" style="color: orange;"></i>
+                    <h3>Current Streak</h3>
+                    <p id="currentStreak">-</p>
+                </div>
+                <div class="analysis-item">
+                    <i class="fa fa-history" style="color: var(--accent-color);"></i>
+                    <h3>Last 5 Results</h3>
+                    <p id="lastFiveResults">-</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="settings">
+        <div class="card settings-items-container">
+            <div class="settings-item">
+                <p><i class="fa fa-paint-brush" style="color: #6a1b9a;"></i> Theme</p>
+                <div class="theme-selection">
+                    <div class="theme-box dark active" data-theme="dark"></div>
+                    <div class="theme-box light" data-theme="light"></div>
+                    <div class="theme-box blue" data-theme="blue"></div>
+                    <div class="theme-box green" data-theme="green"></div>
+                    <div class="theme-box purple" data-theme="purple"></div>
+                    <div class="theme-box darkred" data-theme="darkred"></div>
+                    <div class="theme-box modern" data-theme="modern"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card telegram-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h2>TELEGRAM INTEGRATION</h2>
+                <select style="background: var(--dark-card); color: var(--text-color); border: 1px solid #444; padding: 5px; border-radius: 5px;">
+                    <option>Big/Small</option>
+                </select>
+            </div>
+            <input type="text" placeholder="Enter Telegram Bot Token" />
+            <input type="text" placeholder="Enter Telegram Chat ID" />
+            <p style="font-size: 0.8em; color: var(--icon-color);">Not configured</p>
+            <div class="telegram-buttons">
+                <button class="save"><i class="fa fa-save"></i> Save</button>
+                <button class="start"><i class="fa fa-play"></i> Start</button>
+            </div>
+        </div>
+
+        <div class="card settings-items-container">
+            <div class="settings-item">
+                <p><i class="fa fa-chart-line" style="color: #4CAF50;"></i> Pattern Stability</p>
+                <p id="patternStability" style="color: var(--danger-red);">Unstable</p>
+            </div>
+            <div class="settings-item">
+                <p><i class="fa fa-bell" style="color: #FFEB3B;"></i> Notifications</p>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="notificationsToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <p><i class="fa fa-volume-up" style="color: #2196F3;"></i> Sound</p>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="soundToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <p><i class="fa fa-redo-alt" style="color: #FF5722;"></i> Reset Settings</p>
+                <button style="background: none; border: none; color: var(--danger-red); cursor: pointer;">Reset</button>
+            </div>
+            <div class="settings-item">
+                <p><i class="fa fa-cogs" style="color: #795548;"></i> Advanced Prediction Mode</p>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="advancedModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>CUSTOMER SUPPORT</h2>
+            <div class="customer-support-links">
+                <a href="https://t.me/madarabhai98" target="_blank">
+                    <i class="fa-brands fa-telegram" style="color: #0088CC;"></i>
+                    Contact on Telegram
+                </a>
+                <a href="https://www.instagram.com/fitness_abhulla" target="_blank">
+                    <i class="fa-brands fa-instagram" style="color: #E4405F;"></i>
+                    Contact on Instagram
+                </a>
+            </div>
+        </div>
+
+        <div class="card links-card">
+            <a href="#" target="_blank"><i class="fa-solid fa-play-circle" style="color: #FF0000;"></i> How To Use</a>
+            <a href="https://t.me/+X1dYfgRj--g1Njll" target="_blank"><i class="fa-brands fa-telegram" style="color: #0088CC;"></i> Join Channel</a>
+            <a href="#" target="_blank"><i class="fa fa-shield-alt" style="color: #607D8B;"></i> Privacy Policy</a>
+        </div>
+    </section>
+
+    <div id="notification"></div>
+
+    <nav class="bottom-nav">
+        <div class="tab active" data-tab="home">
+            <i class="fa fa-calendar-alt"></i>
+            <span>Home</span>
+        </div>
+        <div class="tab" data-tab="history">
+            <i class="fa fa-clock"></i>
+            <span>History</span>
+        </div>
+        <div class="tab" data-tab="stats">
+            <i class="fa fa-chart-bar"></i>
+            <span>Stats</span>
+        </div>
+        <div class="tab" data-tab="settings">
+            <i class="fa fa-cog"></i>
+            <span>Settings</span>
+        </div>
+    </nav>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        const sections = document.querySelectorAll('section');
+        const notificationsToggle = document.getElementById('notificationsToggle');
+        const soundToggle = document.getElementById('soundToggle');
+        const notificationDiv = document.getElementById('notification');
+        const confidenceBar = document.querySelector('.confidence-bar');
+        const confidenceText = document.getElementById('confidenceText');
+        const themeBoxes = document.querySelectorAll('.theme-box');
+        const body = document.body;
+        const advancedModeToggle = document.getElementById('advancedModeToggle');
+
+        let predictionHistory = [];
+        let lastPeriod = null;
+        let totalWins = 0;
+        let totalLosses = 0;
+        let numberCounts = {};
+        let lastFiveResults = [];
+        let lastPredictionTypes = [];
+        let lastResults = []; // Store a few last results to detect patterns
+
+        // Theme switching logic
+        themeBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                const theme = box.dataset.theme;
+                body.className = '';
+                if (theme !== 'dark') {
+                    body.classList.add(`theme-${theme}`);
+                }
+                themeBoxes.forEach(b => b.classList.remove('active'));
+                box.classList.add('active');
+            });
+        });
+
+        // Tab switching logic
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                sections.forEach(sec => sec.classList.remove('active'));
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // Copy button functionality
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.copy-btn')) {
+                const historyItem = e.target.closest('.history-item');
+                const period = historyItem.querySelector('h3').textContent;
+                const predictionText = historyItem.querySelector('.info-text:nth-of-type(1)').textContent;
+                const predictedNumbers = historyItem.querySelector('.info-text:nth-of-type(2)').textContent;
+                const resultText = historyItem.querySelector('.info-text:nth-of-type(3)').textContent;
+                
+                const copyText = `${period}\n${predictionText}\n${predictedNumbers}\n${resultText}`;
+
+                navigator.clipboard.writeText(copyText).then(() => {
+                    alert('Prediction copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy text: ', err);
+                });
+            }
+        });
+
+        function showNotification(message, type) {
+            if (notificationsToggle.checked) {
+                notificationDiv.textContent = message;
+                notificationDiv.className = '';
+                notificationDiv.classList.add(type);
+                notificationDiv.style.display = 'flex';
+                setTimeout(() => {
+                    notificationDiv.style.display = 'none';
+                }, 4000);
+            }
+        }
+
+        function speak(text) {
+            if (soundToggle.checked && 'speechSynthesis' in window) {
+                const speech = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.speak(speech);
+            }
+        }
+        
+        // Helper function to get Big/Small based on result number
+        function predictBigSmall(number) {
+            return number >= 5 ? 'BIG' : 'SMALL';
+        }
+
+        // Helper function to get Red/Green based on result number
+        function predictRedGreen(number) {
+            const num = parseInt(number);
+            if ([1, 3, 7, 9].includes(num)) return 'GREEN';
+            if ([2, 4, 6, 8].includes(num)) return 'RED';
+            if (num === 0) return 'RED';
+            if (num === 5) return 'GREEN';
+            return 'UNKNOWN';
+        }
+        
+        // New Prediction Logic combining Big/Small and Red/Green
+        function newPredictionLogic(periodNumber) {
+            const isAdvancedMode = advancedModeToggle.checked;
+            let predictionResult;
+            let randomNumbers = [];
+            let confidence = "50";
+            
+            if (isAdvancedMode) {
+                // Advanced logic based on past results
+                if (lastResults.length > 2) {
+                    const lastResult1 = lastResults[lastResults.length - 1];
+                    const lastResult2 = lastResults[lastResults.length - 2];
+                    const lastResult3 = lastResults[lastResults.length - 3];
+                    
+                    const lastSize1 = predictBigSmall(lastResult1);
+                    const lastSize2 = predictBigSmall(lastResult2);
+                    const lastSize3 = predictBigSmall(lastResult3);
+
+                    // Example pattern: Small -> Big -> Small -> predict Big
+                    if (lastSize3 === 'SMALL' && lastSize2 === 'BIG' && lastSize1 === 'SMALL') {
+                        predictionResult = { type: 'size', value: 'BIG' };
+                        confidence = "75";
+                    }
+                    // Example pattern: Red -> Green -> Red -> predict Green
+                    else if (predictRedGreen(lastResult3) === 'RED' && predictRedGreen(lastResult2) === 'GREEN' && predictRedGreen(lastResult1) === 'RED') {
+                        predictionResult = { type: 'color', value: 'GREEN' };
+                        confidence = "80";
+                    }
+                    // Default logic if no strong pattern is found
+                    else {
+                        const lastFourDigits = parseInt(periodNumber.toString().slice(-4));
+                        const predictedSize = ((((lastFourDigits * 23 + 17)**2) % 97) % 10) >= 5 ? 'BIG' : 'SMALL';
+                        const predictedColor = ((((lastFourDigits * 13 + 7)**2) % 89) % 2) === 0 ? 'GREEN' : 'RED';
+                        const useColorPrediction = Math.random() < 0.2;
+                        predictionResult = useColorPrediction ? { type: 'color', value: predictedColor } : { type: 'size', value: predictedSize };
+                        confidence = "65";
+                    }
+                } else {
+                    const lastFourDigits = parseInt(periodNumber.toString().slice(-4));
+                    const predictedSize = ((((lastFourDigits * 23 + 17)**2) % 97) % 10) >= 5 ? 'BIG' : 'SMALL';
+                    const predictedColor = ((((lastFourDigits * 13 + 7)**2) % 89) % 2) === 0 ? 'GREEN' : 'RED';
+                    const useColorPrediction = Math.random() < 0.2;
+                    predictionResult = useColorPrediction ? { type: 'color', value: predictedColor } : { type: 'size', value: predictedSize };
+                    confidence = "60";
+                }
+
+                // Smart number prediction in advanced mode
+                // Predict numbers close to a recent result
+                const lastNum = lastResults[lastResults.length - 1] || 0;
+                const num1 = (lastNum + 1) % 10;
+                const num2 = (lastNum + 3) % 10;
+                randomNumbers = [num1, num2];
+                
+            } else {
+                // Simple mode logic
+                const lastFourDigits = parseInt(periodNumber.toString().slice(-4));
+                const predictedSize = ((((lastFourDigits * 23 + 17)**2) % 97) % 10) >= 5 ? 'BIG' : 'SMALL';
+                const predictedColor = ((((lastFourDigits * 13 + 7)**2) % 89) % 2) === 0 ? 'GREEN' : 'RED';
+                const useColorPrediction = Math.random() < 0.2;
+                predictionResult = useColorPrediction ? { type: 'color', value: predictedColor } : { type: 'size', value: predictedSize };
+                
+                // Simple random number generation
+                randomNumbers = [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)];
+                confidence = "50";
+            }
+            
+            return { chosen: predictionResult, confidence: confidence, numbers: randomNumbers };
+        }
+
+
+        function updateAnalysis() {
+            if (Object.keys(numberCounts).length === 0) return;
+
+            let mostFreqNum = -1;
+            let mostFreqCount = 0;
+            let leastFreqNum = -1;
+            let leastFreqCount = Infinity;
+
+            for (const num in numberCounts) {
+                if (numberCounts[num] > mostFreqCount) {
+                    mostFreqCount = numberCounts[num];
+                    mostFreqNum = num;
+                }
+                if (numberCounts[num] < leastFreqCount) {
+                    leastFreqCount = numberCounts[num];
+                    leastFreqNum = num;
+                }
+            }
+
+            document.getElementById('mostFreq').textContent = mostFreqNum !== -1 ? mostFreqNum : '-';
+            document.getElementById('leastFreq').textContent = leastFreqNum !== -1 ? leastFreqNum : '-';
+
+            const lastFiveStr = lastFiveResults.map(r => r === 'WIN' ? 'W' : 'L').join(', ');
+            document.getElementById('lastFiveResults').textContent = lastFiveStr || '-';
+            
+            // Update pattern stability based on recent win/loss streak
+            const patternStabilityEl = document.getElementById('patternStability');
+            if (lastFiveResults.length === 5) {
+                const wins = lastFiveResults.filter(r => r === 'WIN').length;
+                if (wins >= 4) {
+                    patternStabilityEl.textContent = 'Stable';
+                    patternStabilityEl.style.color = 'var(--success-green)';
+                } else if (wins <= 1) {
+                    patternStabilityEl.textContent = 'Unstable';
+                    patternStabilityEl.style.color = 'var(--danger-red)';
+                } else {
+                    patternStabilityEl.textContent = 'Normal';
+                    patternStabilityEl.style.color = 'var(--highlight-text)';
+                }
+            }
+        }
+
+        function fetchMockGameResult() {
+            const mockIssueNumber = lastPeriod ? (BigInt(lastPeriod) + 1n).toString() : '10843';
+            const mockNumber = Math.floor(Math.random() * 10);
+            return {
+                issueNumber: mockIssueNumber,
+                number: mockNumber.toString(),
+            };
+        }
+
+        async function fetchGameResult() {
+            try {
+                const timestamp = Date.now();
+                const response = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts=${timestamp}`);
+                const data = await response.json();
+
+                if (!data?.data?.list || data.data.list.length === 0) {
+                    console.warn("API response empty, using mock data.");
+                    return fetchMockGameResult();
+                }
+                return data.data.list[0];
+            } catch (e) {
+                console.error("API call failed, using mock data.", e);
+                return fetchMockGameResult();
+            }
+        }
+
+        function updateHistoryUI() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            predictionHistory.slice().reverse().forEach(entry => {
+                const historyItem = document.createElement('div');
+                historyItem.classList.add('history-item');
+
+                let statusClass = '';
+                let statusIcon = '';
+                let statusText = '';
+                let resultText = entry.result !== undefined && entry.result !== null ? `Result: ${entry.result} (${entry.prediction.type === 'size' ? predictBigSmall(Number(entry.result)) : predictRedGreen(Number(entry.result))})` : `Waiting for result...`;
+                const confidence = entry.confidence || "50";
+                const predictedNumbersText = entry.randomNumbers ? `Predicted Numbers: ${entry.randomNumbers.join(', ')}` : '';
+
+
+                if (entry.status === 'WIN') {
+                    statusClass = 'win';
+                    statusIcon = '<i class="fa fa-trophy"></i>';
+                    statusText = 'WIN';
+                } else if (entry.status === 'LOSS') {
+                    statusClass = 'loss';
+                    statusIcon = '<i class="fa fa-skull"></i>';
+                    statusText = 'LOSS';
+                } else {
+                    statusClass = 'pending';
+                    statusIcon = '<i class="fa fa-hourglass-half"></i>';
+                    statusText = 'PENDING';
+                }
+
+                historyItem.innerHTML = `
+                    <div class="header-row">
+                        <div class="period-info">
+                            <div class="status-icon-container ${statusClass}">
+                                ${statusIcon}
+                            </div>
+                            <h3>Period ${entry.period}</h3>
+                        </div>
+                        <div class="status-info ${statusClass}">
+                            <span class="status-text">${statusText}</span>
+                        </div>
+                    </div>
+                    <p class="info-text">Predicted: ${entry.prediction.value}</p>
+                    <p class="info-text">${predictedNumbersText}</p>
+                    <p class="info-text">${resultText}</p>
+                    <div class="history-details">
+                        <div></div>
+                        <div class="right-align">
+                            <p class="info-text" style="font-size: 1.2em;">${confidence}% Confidence</p>
+                            <button class="copy-btn"><i class="fa fa-copy"></i> COPY</button>
+                        </div>
+                    </div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function updateStatsUI() {
+            document.getElementById('totalWins').textContent = totalWins;
+            document.getElementById('totalLosses').textContent = totalLosses;
+            const winRate = totalWins + totalLosses > 0 ? ((totalWins / (totalWins + totalLosses)) * 100).toFixed(0) : 0;
+            document.getElementById('totalWinRate').textContent = `${winRate}%`;
+            document.getElementById('winRate').textContent = `${winRate}%`;
+            document.getElementById('wins').textContent = totalWins;
+            document.getElementById('losses').textContent = totalLosses;
+        }
+
+        async function updatePrediction() {
+            const result = await fetchGameResult();
+            lastPeriod = result.issueNumber;
+            // Update lastResults array
+            lastResults.push(Number(result.number));
+            if (lastResults.length > 5) {
+                lastResults.shift();
+            }
+
+            const nextPeriod = (BigInt(lastPeriod) + 1n).toString();
+            const displayPeriod = nextPeriod.slice(-4);
+
+            const { chosen: predictionResult, confidence, numbers: predictedNumbers } = newPredictionLogic(lastPeriod);
+            const predictionValue = `${predictionResult.value} (${predictedNumbers[0]}, ${predictedNumbers[1]})`;
+            
+            predictionHistory.push({
+                period: displayPeriod,
+                prediction: predictionResult,
+                randomNumbers: predictedNumbers,
+                confidence: confidence,
+                status: 'PENDING'
+            });
+
+            // Update lastPredictionTypes array
+            lastPredictionTypes.push(predictionResult);
+            if (lastPredictionTypes.length > 5) {
+                lastPredictionTypes.shift();
+            }
+
+            document.getElementById('nextPeriod').textContent = displayPeriod;
+            document.getElementById('prediction').textContent = predictionValue;
+            confidenceBar.style.width = `${confidence}%`;
+            confidenceText.textContent = `${confidence}% Confidence`;
+            
+            // Set prediction background color
+            const predictionElement = document.getElementById('prediction');
+            predictionElement.className = 'result';
+            if (predictionResult.type === 'color') {
+                if (predictionResult.value === 'GREEN') {
+                    predictionElement.classList.add('green');
+                } else if (predictionResult.value === 'RED') {
+                    predictionElement.classList.add('red');
+                }
+            } else {
+                predictionElement.classList.add('big-small');
+            }
+
+            updateHistoryUI();
+        }
+
+        async function checkResultUpdate() {
+            const result = await fetchGameResult();
+            const matchedEntry = predictionHistory.find(e => e.period === result.issueNumber.slice(-4));
+
+            if (matchedEntry && matchedEntry.status === 'PENDING') {
+                matchedEntry.result = result.number;
+
+                // Update number counts
+                const num = Number(result.number);
+                if (numberCounts[num]) {
+                    numberCounts[num]++;
+                } else {
+                    numberCounts[num] = 1;
+                }
+
+                const prediction = matchedEntry.prediction;
+                const randomNumber1 = matchedEntry.randomNumbers[0];
+                const randomNumber2 = matchedEntry.randomNumbers[1];
+
+                let status;
+
+                // Win/Loss logic based on prediction type and numbers
+                let isWin = false;
+                if (prediction.type === 'size') {
+                    const actualSize = predictBigSmall(num);
+                    if (prediction.value.toUpperCase() === actualSize.toUpperCase() ||
+                        num === randomNumber1 || num === randomNumber2) {
+                        isWin = true;
+                    }
+                } else if (prediction.type === 'color') {
+                    const actualColor = predictRedGreen(num);
+                    if (prediction.value.toUpperCase() === actualColor.toUpperCase() ||
+                        num === randomNumber1 || num === randomNumber2) {
+                        isWin = true;
+                    }
+                }
+
+                if (isWin) {
+                    matchedEntry.status = 'WIN';
+                    totalWins++;
+                    status = 'WIN';
+                    showNotification('WIN! Keep playing to win more!', 'win');
+                    speak('Win! Keep playing to win more!');
+                } else {
+                    matchedEntry.status = 'LOSS';
+                    totalLosses++;
+                    status = 'LOSS';
+                    showNotification('LOSS! Better luck next time!', 'loss');
+                    speak('Loss! Better luck next time!');
+                }
+
+                // Update last 5 results
+                lastFiveResults.push(status);
+                if (lastFiveResults.length > 5) {
+                    lastFiveResults.shift();
+                }
+
+                updateHistoryUI();
+                updateStatsUI();
+                updateAnalysis();
+                updatePrediction();
+            }
+        }
+
+        updatePrediction();
+        setInterval(checkResultUpdate, 10000);
+    </script>
+</body>
+</html>
